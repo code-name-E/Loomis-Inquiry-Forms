@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Department Form</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // Initialize EmailJS with your Public Key
+            emailjs.init("tTcpWKiXWJ9ZECnCK");
+        })();
+    </script>
+    <!-- html2canvas Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        /* Password Protection Modal Styles */
+        #password-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(249, 249, 249, 0.98);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .password-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 1px solid #c8e6c9;
+        }
+        .password-card h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        .password-card input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .password-card button {
+            width: 100%;
+            background-color: #2e7d32;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .password-card button:hover {
+            background-color: #1b5e20;
+        }
+        #password-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Original Form Styles */
+        form, .success-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 650px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-col-short {
+            flex: 0 0 60px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .inline-label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 3px;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .options-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px 20px;
+            margin-top: 5px;
+        }
+        .options-row label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: normal;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        .region-options-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 5px;
+            padding: 0 10px;
+        }
+        .region-options-row label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: normal;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+        button {
+            background-color: #2e7d32;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        
+        .highlight-topic {
+            background-color: yellow;
+            font-weight: bold;
+        }
+        #description-container {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            background-color: #f1f8e9;
+            padding: 15px;
+            border: 1px solid #c8e6c9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 6px;
+        }
+        #questions-container {
+            margin-top: 20px;
+            border-top: 2px dashed #388e3c;
+            padding-top: 15px;
+        }
+        
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px 12px;
+            margin-top: 8px;
+        }
+        .checkbox-grid-3col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px 12px;
+            margin-top: 8px;
+        }
+        .checkbox-grid label, .checkbox-grid-3col label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .region-info-box {
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: #1b5e20;
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+        
+        .section-gap-large {
+            margin-top: 28px !important;
+            margin-bottom: 4px;
+        }
+        .section-gap-medium {
+            margin-top: 20px !important;
+            margin-bottom: 4px;
+        }
+
+        .dash-list {
+            list-style-type: none;
+            padding-left: 20px;
+            margin-top: 3px;
+            margin-bottom: 0;
+        }
+        .dash-list li {
+            position: relative;
+            margin-bottom: 1px;
+            line-height: 1.35;
+        }
+        .dash-list li::before {
+            content: "-\00a0\00a0";
+            position: absolute;
+            left: -15px;
+        }
+        .desc-list {
+            padding-left: 20px;
+            margin-top: 3px;
+            margin-bottom: 0;
+        }
+        .desc-list li {
+            margin-bottom: 2px;
+            line-height: 1.35;
+        }
+        .indented-details {
+            margin-left: 40px;
+            line-height: 1.5;
+        }
+        .day-shift-box {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        /* Form Disabled State */
+        .form-disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(100%);
+        }
+
+        /* Fully Colored Rejection Notice */
+        .rejection-notice-green {
+            background-color: #d4edda !important;
+            color: #000000 !important;
+            border: 1px solid #c3e6cb !important;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* Error/Warning Message styling */
+        .validation-warning-red {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 10px 14px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* Application Received Container */
+        #received-page {
+            display: none;
+            text-align: left;
+        }
+        .success-icon {
+            font-size: 50px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PASSWORD PROTECTION OVERLAY MODAL -->
+    <div id="password-modal-overlay">
+        <div class="password-card">
+            <h3>Protected Form</h3>
+            <p style="font-size: 14px; color: #555;">Please enter the password to access the Analysis Department Inquiry Form.</p>
+            <input type="password" id="page-password-input" placeholder="Enter Password" onkeypress="handlePasswordKeyPress(event)">
+            <button type="button" onclick="validatePassword()">Access Form</button>
+            <div id="password-error">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+
+    <form id="inquiry-form">
+        <h2>Analysis Department Inquiry Form</h2>
+
+        <!-- Name Fields -->
+        <div class="form-group">
+            <label>Full Name</label>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="firstname" name="firstname" placeholder="First Name" required>
+                </div>
+                <div class="form-col-short">
+                    <input type="text" id="mi" name="mi" placeholder="M.I." maxlength="1">
+                </div>
+                <div class="form-col">
+                    <input type="text" id="lastname" name="lastname" placeholder="Last Name" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Fields -->
+        <div class="form-group">
+            <label>Address</label>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="street" name="street" placeholder="Street Name" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="city_state" name="city_state" placeholder="City / State" required>
+                </div>
+                <div class="form-col" style="flex: 0 0 120px;">
+                    <input type="text" id="zip" name="zip" placeholder="Zip" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Fields -->
+        <div class="form-group">
+            <div class="form-row">
+                <div class="form-col">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Email Address" required>
+                </div>
+                <div class="form-col">
+                    <label for="mobile">Mobile</label>
+                    <input 
+                        type="tel" 
+                        id="mobile" 
+                        name="mobile" 
+                        placeholder="(XXX) XXX-XXXX" 
+                        oninput="formatMobile(this)"
+                        maxlength="14"
+                        required
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- Position Dropdown Select -->
+        <div class="form-group">
+            <label for="position">Position Applied For</label>
+            <select id="position" name="position" onchange="updatePositionContent()" required>
+                <option value="">-- Select a Position --</option>
+                <option value="lsa">Land Sourcing Associate (LSA)</option>
+                <option value="boa">Buyer Optimization Associate (BOA)</option>
+                <option value="oai">Owner Analysis-I (OA-I)</option>
+            </select>
+            
+            <!-- Dynamic Position Description Output Container -->
+            <div id="description-container" style="display:none;"></div>
+        </div>
+
+        <!-- Active Message Box Container -->
+        <div id="hours-rejection-msg" class="rejection-notice-green" style="display:none;">
+            Thank you so much for considering B. Loomis Investments, but I apologize at this time we are looking for Part Time that can work a minimum of 27 hours.
+        </div>
+
+        <!-- Container wrapper to disable form elements dynamically if disqualified -->
+        <div id="form-interactive-area">
+            <!-- Dynamic Position Questions Container -->
+            <div id="questions-container"></div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn" style="margin-top: 15px;">Submit Inquiry</button>
+        </div>
+    </form>
+
+    <!-- Application Received View -->
+    <div id="received-page" class="success-card">
+        <div class="success-icon">✓</div>
+        <h2 style="text-align: center;">Inquiry Received</h2>
+        <p>Thank you <span id="candidate-name-display">[candidate first name]</span> for submitting your position inquiry. We have received your information and you will receive a downloaded copy of your inquiry on your local device.</p>
+        <p>You will soon be notified of your region team and your partners after interviews and hiring commences. Be on the lookout for any emails regarding the next steps to take, any additional forms, and/or timeline.</p>
+        <p>B. Loomis Investments is so excited to have you apart of the team! Be in touch with you soon.</p>
+    </div>
+
+    <script>
+        // Password Protection Logic
+        const CORRECT_PASSWORD = "Loomis2026"; // Adjust password here if needed
+
+        function validatePassword() {
+            const userInput = document.getElementById("page-password-input").value;
+            const errorMsg = document.getElementById("password-error");
+            
+            if (userInput === CORRECT_PASSWORD) {
+                document.getElementById("password-modal-overlay").style.display = "none";
+            } else {
+                errorMsg.style.display = "block";
+                document.getElementById("page-password-input").value = "";
+            }
+        }
+
+        function handlePasswordKeyPress(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                validatePassword();
+            }
+        }
+
+        // Dynamic Mobile Input Formatting Function
+        function formatMobile(input) {
+            let value = input.value.replace(/\D/g, ''); // Strip all non-numeric characters
+            if (value.length === 0) {
+                input.value = '';
+                return;
+            }
+            if (value.length <= 3) {
+                input.value = `(${value}`;
+            } else if (value.length <= 6) {
+                input.value = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+            } else {
+                input.value = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6, 10)}`;
+            }
+        }
+
+        // Updated Form Submission Logic to Capture FULL Scrollable Height
+        document.getElementById("inquiry-form").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.innerText = "Capturing & Submitting...";
+            submitBtn.disabled = true;
+
+            const firstName = document.getElementById("firstname").value.trim();
+            if (firstName) {
+                document.getElementById("candidate-name-display").textContent = firstName;
+            }
+
+            // 1. Hide the Submit button temporarily so it isn't rendered in the output image
+            submitBtn.style.visibility = "hidden";
+
+            try {
+                // 2. Temporarily scroll to top to prevent canvas clipping issues
+                window.scrollTo(0, 0);
+
+                const formElement = document.getElementById("inquiry-form");
+
+                // 3. Capture the entire form using explicit dimensions
+                const canvas = await html2canvas(formElement, {
+                    scale: 2,                             // High-DPI resolution
+                    useCORS: true,                          // Allow external assets/fonts
+                    logging: false,
+                    width: formElement.scrollWidth,        // Full scrollable width
+                    height: formElement.scrollHeight,      // Full scrollable height
+                    windowWidth: document.documentElement.scrollWidth,
+                    windowHeight: document.documentElement.scrollHeight,
+                    x: 0,
+                    y: 0
+                });
+
+                // 4. Trigger image download
+                const imageData = canvas.toDataURL("image/png");
+                const downloadLink = document.createElement("a");
+                const lastName = document.getElementById("lastname").value.trim() || "Candidate";
+                
+                downloadLink.href = imageData;
+                downloadLink.download = `${firstName}_${lastName}_Inquiry_Copy.png`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
+            } catch (err) {
+                console.error("Screenshot capture error:", err);
+            } finally {
+                // Restore button visibility
+                submitBtn.style.visibility = "visible";
+            }
+
+            // 5. Submit via EmailJS and display success page
+            emailjs.sendForm("eliannaf.ef@gmail.com", "template_8zrdc8o", this)
+                .then(function(response) {
+                    console.log("SUCCESS!", response.status, response.text);
+                    document.getElementById("inquiry-form").style.display = "none";
+                    document.getElementById("received-page").style.display = "block";
+                }, function(error) {
+                    console.error("EmailJS Error details:", error);
+                    alert("Submission failed. Error: " + JSON.stringify(error));
+                    submitBtn.innerText = "Submit Inquiry";
+                    submitBtn.disabled = false;
+                });
+        });
+
+        function updatePositionContent() {
+            const position = document.getElementById("position").value;
+            const descContainer = document.getElementById("description-container");
+            const qContainer = document.getElementById("questions-container");
+            
+            resetFormState();
+
+            if (position === "lsa") {
+                descContainer.style.display = "block";
+                descContainer.innerHTML = `
+                    <p style="margin-top: 0; margin-bottom: 0;"><strong>Role Overview:</strong> As a <strong>Land Sourcing Associate (LSA)</strong>, you are the foundation of our deal engine. You focus on top-of-funnel property research, territory intelligence, and preliminary site evaluation. By taking active "Buy Box" criteria from our optimization team, you pinpoint high-potential land opportunities, verify key property metrics with local officials, and maintain structured data pipelines to ensure a steady stream of actionable leads for acquisition.</p>
+                    
+                    <p class="section-gap-large"><strong>FT (40 HOURS)→Positions Available: 3-4</strong></p>
+                    
+                    <div class="indented-details section-gap-medium">
+                        <p style="margin: 0;"><strong>Pay:</strong> $21.00/hr + $400 COMM/deal</p>
+                        <p style="margin: 0;"><strong>Pay Period:</strong> Weekly pay (hourly) + <em>Commission, paid time of closing</em></p>
+                        <p style="margin: 0;"><em>Monthly commission capped at 2,400 for LSA</em></p>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <li><em>You will always be given your commission. Any extra commission made that month after capped has been met, will be given immediately following the beginning of the next month. So on and so forth.</em></li>
+                        </ul>
+                        <p style="margin: 0;"><strong>Shift:</strong> 7am - 4pm</p>
+                        <p style="margin: 0;"><strong>Lunch:</strong> 1 hour lunch unpaid with 2 paid 20 minute breaks</p>
+                        <p style="margin: 0;"><strong>Schedule:</strong> Monday-Fridays <em>(no weekends)</em></p>
+                        <p style="margin: 0;"><strong>Region:</strong> <u>1</u> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>States:</strong> <u>(in that region)</u></p>
+                    </div>
+
+                    <p class="section-gap-large"><strong>PLEASE READ:</strong> LSA and BOA <em>split</em> a $800 commission every time their efforts land a deal.</p>
+
+                    <p class="section-gap-medium"><strong>Pre-requisites:</strong></p>
+                    <ul class="dash-list">
+                        <li>1+ years in real estate research, data entry, lead generation, or geographic research preferred.</li>
+                        <li>Familiarity with Excel/Google Sheets, county GIS mapping tools, appraiser websites, and land research software (e.g., PropStream, Prycd).</li>
+                        <li>Strong attention to detail with the ability to digest zoning codes and verify site suitability.</li>
+                        <li>Confident telephone skills for contacting county clerks, engineers, and utility reps.</li>
+                        <li>Highly organized, disciplined with daily quota reporting, and thrive in a fast-paced environment.</li>
+                    </ul>
+
+                    <p class="section-gap-large"><strong>Description:</strong> (highlight each bullet description but not entire container)</p>
+                    <ul class="desc-list">
+                        <li><span class="highlight-topic">Regional Market Evaluation:</span> Conduct continuous research on target expansion markets to track path-of-growth trends, zoning overhauls, and upcoming residential developments.</li>
+                        <li><span class="highlight-topic">Criteria-Based Sourcing:</span> Ingest and process active "Buy Boxes" from the Buyer Optimization team, applying complex search filters in proprietary software and public property registries to identify compliant parcels.</li>
+                        <li><span class="highlight-topic">Preliminary Site Feasibility:</span> Review county tax maps, appraiser sites, environmental overlays, and zoning codes to ensure sourced lots satisfy basic development parameters.</li>
+                        <li><span class="highlight-topic">Infrastructure & Municipal Outreach:</span> Directly contact utility providers, county appraisers, and municipal engineers when necessary to verify sewer, water, power proximity, and land restrictions.</li>
+                        <li><span class="highlight-topic">Pipeline Escalation:</span> Ensure seamless and immediate transmission of qualified property leads directly to company leadership via specialized workflow software.</li>
+                        <li><span class="highlight-topic">Data Integrity & Pipeline Tracking:</span> Build and maintain detailed daily spreadsheets, tracking all researched parcels, contact attempts, and site notes for clean daily hand-offs.</li>
+                    </ul>
+                `;
+
+                qContainer.innerHTML = `
+                    <div class="form-group">
+                        <label>Please select the applications you have experience with below:</label>
+                        <div class="checkbox-grid">
+                            <label><input type="checkbox" name="apps" value="Word"><span class="inline-label">Word</span></label>
+                            <label><input type="checkbox" name="apps" value="Excel"><span class="inline-label">Excel</span></label>
+                            <label><input type="checkbox" name="apps" value="Powerpoint"><span class="inline-label">Powerpoint</span></label>
+                            <label><input type="checkbox" name="apps" value="Outlook"><span class="inline-label">Outlook</span></label>
+                            <label><input type="checkbox" name="apps" value="OneNote"><span class="inline-label">OneNote</span></label>
+                            <label><input type="checkbox" name="apps" value="OneDrive"><span class="inline-label">OneDrive</span></label>
+                            <label><input type="checkbox" name="apps" value="Teams"><span class="inline-label">Microsoft Teams</span></label>
+                            <label><input type="checkbox" name="apps" value="SharePoint"><span class="inline-label">SharePoint</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Docs"><span class="inline-label">Google Docs</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Sheets"><span class="inline-label">Google Sheets</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Slides"><span class="inline-label">Google Slides</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Forms"><span class="inline-label">Google Forms</span></label>
+                            <label><input type="checkbox" name="apps" value="Gmail"><span class="inline-label">Gmail</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Maps"><span class="inline-label">Google Maps</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Earth"><span class="inline-label">Google Earth</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you have experience in .csv and .txt files?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="csv_yes" name="csv_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="csv_no" name="csv_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Please select the websites you have experience with below:</label>
+                        <div class="checkbox-grid">
+                            <label><input type="checkbox" name="websites" value="Zillow"><span class="inline-label">Zillow.com</span></label>
+                            <label><input type="checkbox" name="websites" value="Homes"><span class="inline-label">Homes.com</span></label>
+                            <label><input type="checkbox" name="websites" value="LoopNet"><span class="inline-label">LoopNet.com</span></label>
+                            <label><input type="checkbox" name="websites" value="Acres"><span class="inline-label">Acres.com</span></label>
+                            <label><input type="checkbox" name="websites" value="MLS"><span class="inline-label">MLS.com</span></label>
+                            <label><input type="checkbox" name="websites" value="OneHome"><span class="inline-label">OneHome.com</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What region do you want to work in? (Select 1)</label>
+                        <div class="region-options-row">
+                            <label><input type="checkbox" class="region-cb" id="reg_ne" name="region" value="Northeast" onchange="handleRegionSelection(1)"><span class="inline-label">Northeast</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_west" name="region" value="West" onchange="handleRegionSelection(1)"><span class="inline-label">West</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_mw" name="region" value="Midwest" onchange="handleRegionSelection(1)"><span class="inline-label">Midwest</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_south" name="region" value="South" onchange="handleRegionSelection(1)"><span class="inline-label">South</span></label>
+                        </div>
+                        <div id="region-info" class="region-info-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable with being paired with a Buyer Optimization Associate?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="boa_pair_yes" name="boa_pair" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="boa_pair_no" name="boa_pair" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable taking specific "Buy Box" search criteria provided by a Buyer Optimization Associate (BOA) and building targeted spreadsheets from it?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="buybox_yes" name="buybox_spreadsheets" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="buybox_no" name="buybox_spreadsheets" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you confident working without supervision and management hovering over you?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="supervision_yes" name="unsupervised" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="supervision_no" name="unsupervised" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you used county appraiser websites or GIS (Geographic Information System) mapping tools to research land parcels before?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="gis_yes" name="gis_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="gis_no" name="gis_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you familiar with basic residential zoning terminology (e.g., single-family, multi-family, setback requirements, or acreage restrictions)?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="zoning_yes" name="zoning_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="zoning_no" name="zoning_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you ever used CMD (Command Prompt) or Bash script before?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="cmd_yes" name="cmd_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="cmd_no" name="cmd_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Please select the land research and data tools you have experience with:</label>
+                        <div class="checkbox-grid-3col">
+                            <label><input type="checkbox" name="land_tools" value="PropStream"><span class="inline-label">PropStream.com</span></label>
+                            <label><input type="checkbox" name="land_tools" value="Prycd"><span class="inline-label">Prycd.com</span></label>
+                            <label><input type="checkbox" name="land_tools" value="LandWatch"><span class="inline-label">LandWatch / Land.com</span></label>
+                            <label><input type="checkbox" name="land_tools" value="County GIS"><span class="inline-label">County GIS / Tax Appraiser Sites</span></label>
+                            <label><input type="checkbox" name="land_tools" value="Sheets/Excel"><span class="inline-label">Google Sheets / Microsoft Excel</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable calling county officials, engineers, or utility departments on an as-needed basis to verify land details?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="calls_yes" name="calling_officials" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="calls_no" name="calling_officials" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable maintaining meticulous daily spreadsheets and turning in completed reports at the end of each shift?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="reports_yes" name="daily_reports" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="reports_no" name="daily_reports" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="water_sewer_ans">If given a target county, how would you go about verifying whether a vacant land parcel has access to public water/sewer versus needing a well/septic system? (Short Answer)</label>
+                        <textarea id="water_sewer_ans" name="water_sewer_ans" rows="6" placeholder="Type your response here..." onkeyup="limitWordCount(this, 500)"></textarea>
+                        <small id="word-count-msg" style="color: #666; display: block; margin-top: 4px;">0 / 500 words</small>
+                    </div>
+                `;
+            } else if (position === "boa") {
+                descContainer.style.display = "block";
+                descContainer.innerHTML = `
+                    <p style="margin-top: 0; margin-bottom: 0;"><strong>Role Overview:</strong> As a <strong>Buyer Optimization Associate (BOA)</strong>, you drive our market strategy by connecting buyer demand directly to our sourcing pipeline. You track macro building trends, build direct relationships with active homebuilders and land developers, and translate their inventory needs into actionable "Buy Boxes." Working side-by-side with our sourcing team, you ensure our company always targets high-intent markets and active, qualified buyers.</p>
+                    
+                    <p class="section-gap-large"><strong>FT (40 HOURS)→Positions Available: 3-4</strong></p>
+                    
+                    <div class="indented-details section-gap-medium">
+                        <p style="margin: 0;"><strong>Pay:</strong> $21.00/hr + $400 COMM/deal</p>
+                        <p style="margin: 0;"><strong>Pay Period:</strong> Weekly pay (hourly) + <em>Commission, paid time of closing</em></p>
+                        <p style="margin: 0;"><em>Monthly commission capped at 2,400 for BOA</em></p>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <li><em>You will always be given your commission. Any extra commission made that month after capped has been met, will be given immediately following the beginning of the next month. So on and so forth.</em></li>
+                        </ul>
+                        <p style="margin: 0;"><strong>Shift:</strong> 8am - 5pm</p>
+                        <p style="margin: 0;"><strong>Schedule:</strong> Monday-Fridays <em>(no weekends)</em></p>
+                        <p style="margin: 0;"><strong>Region:</strong> <u>1</u> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>States:</strong> <u>4 (in that region)</u></p>
+                    </div>
+
+                    <p class="section-gap-large"><strong>PLEASE READ:</strong> LSA and BOA <em>split</em> a $800 commission every time their efforts land a deal.</p>
+
+                    <p class="section-gap-medium"><strong>Pre-requisites:</strong></p>
+                    <ul class="dash-list">
+                        <li>1+ years in real estate market research, outbound sales, builder outreach, or business development preferred.</li>
+                        <li>Proficiency with platforms such as Zillow, county appraiser websites, building permit portals, and social media research tools.</li>
+                        <li>Exceptional phone, email, and interpersonal communication skills with confidence speaking to developers and business managers.</li>
+                        <li>Strong organizational skills and experience maintaining Google Sheets/Excel databases or CRM software.</li>
+                        <li>Proactive, self-motivated, and capable of managing daily metrics and outbound outreach targets.</li>
+                    </ul>
+
+                    <p class="section-gap-large"><strong>Description:</strong> (highlight each bullet description but not entire container)</p>
+                    <ul class="desc-list">
+                        <li><span class="highlight-topic">Regional Market Evaluation:</span> Monitor macroeconomic building trends, new construction starts, and migration patterns using real estate tools and municipal permit data to pinpoint high-growth development corridors.</li>
+                        <li><span class="highlight-topic">Builder Lead Generation & Sourcing:</span> Leverage public records, county appraiser databases, building permits, and real estate networking groups to source and build a robust network of active developers, custom builders, and contractors.</li>
+                        <li><span class="highlight-topic">Relationship Building & Strategic Outreach:</span> Conduct outbound outreach via cold calls, personalized emails, land submission portals, and direct messaging to connect with key decision-makers in real estate development firms.</li>
+                        <li><span class="highlight-topic">Criteria Modeling & Buy Box Creation:</span> Conduct thorough intake consultations with builders to establish clear "Buy Box" profiles, outlining target geographic boundaries, site metrics, zoning classifications, and budget constraints.</li>
+                        <li><span class="highlight-topic">Cross-Functional Collaboration:</span> Partner directly with the Land Sourcing Associate (LSA) team, providing real-time buyer criteria to align property research with qualified buyer demand.</li>
+                        <li><span class="highlight-topic">Data Tracking & Activity Reporting:</span> Track all builder interactions and criteria updates, delivering structured daily reporting to management detailing newly onboarded builders and active Buy Boxes.</li>
+                    </ul>
+                `;
+
+                qContainer.innerHTML = `
+                    <div class="form-group">
+                        <label>Please select the applications you have experience with below:</label>
+                        <div class="checkbox-grid">
+                            <label><input type="checkbox" name="apps" value="Word"><span class="inline-label">Word</span></label>
+                            <label><input type="checkbox" name="apps" value="Excel"><span class="inline-label">Excel</span></label>
+                            <label><input type="checkbox" name="apps" value="Powerpoint"><span class="inline-label">Powerpoint</span></label>
+                            <label><input type="checkbox" name="apps" value="Outlook"><span class="inline-label">Outlook</span></label>
+                            <label><input type="checkbox" name="apps" value="OneNote"><span class="inline-label">OneNote</span></label>
+                            <label><input type="checkbox" name="apps" value="OneDrive"><span class="inline-label">OneDrive</span></label>
+                            <label><input type="checkbox" name="apps" value="Teams"><span class="inline-label">Microsoft Teams</span></label>
+                            <label><input type="checkbox" name="apps" value="SharePoint"><span class="inline-label">SharePoint</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Docs"><span class="inline-label">Google Docs</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Sheets"><span class="inline-label">Google Sheets</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Slides"><span class="inline-label">Google Slides</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Forms"><span class="inline-label">Google Forms</span></label>
+                            <label><input type="checkbox" name="apps" value="Gmail"><span class="inline-label">Gmail</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Maps"><span class="inline-label">Google Maps</span></label>
+                            <label><input type="checkbox" name="apps" value="Google Earth"><span class="inline-label">Google Earth</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you have experience in .csv and .txt files?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="csv_yes" name="csv_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="csv_no" name="csv_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Please select the websites you have experience with below:</label>
+                        <div class="checkbox-grid-3col">
+                            <label><input type="checkbox" name="websites" value="Zillow"><span class="inline-label">Zillow.com</span></label>
+                            <label><input type="checkbox" name="websites" value="ReSimpli"><span class="inline-label">ReSimpli.com</span></label>
+                            <label><input type="checkbox" name="websites" value="Acres"><span class="inline-label">Acres.com</span></label>
+                            <label><input type="checkbox" name="websites" value="NewHomeSource"><span class="inline-label">NewHomeSource.com</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What region do you want to work in? (Select 1)</label>
+                        <div class="region-options-row">
+                            <label><input type="checkbox" class="region-cb" id="reg_ne" name="region" value="Northeast" onchange="handleRegionSelection(1)"><span class="inline-label">Northeast</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_west" name="region" value="West" onchange="handleRegionSelection(1)"><span class="inline-label">West</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_mw" name="region" value="Midwest" onchange="handleRegionSelection(1)"><span class="inline-label">Midwest</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_south" name="region" value="South" onchange="handleRegionSelection(1)"><span class="inline-label">South</span></label>
+                        </div>
+                        <div id="region-info" class="region-info-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable with being paired with a Land Sourcing Associate?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="lsa_pair_yes" name="lsa_pair" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="lsa_pair_no" name="lsa_pair" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you confident in being responsible with guiding the Land Sourcing Associate by providing them with Buy Boxes you receive?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="guide_lsa_yes" name="guide_lsa" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="guide_lsa_no" name="guide_lsa" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you fine working without supervision and management hovering over you?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="supervision_yes" name="unsupervised" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="supervision_no" name="unsupervised" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable making outbound calls and sending direct emails to homebuilders and contractors?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="outbound_yes" name="outbound_calls" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="outbound_no" name="outbound_calls" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you have experience engaging or finding leads on social media platforms (such as Facebook Groups or LinkedIn)?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="social_yes" name="social_leads" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="social_no" name="social_leads" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you ever used real estate marketplace platforms (such as Zillow or Redfin) or county permit portals to identify active construction hotspots and builder activity?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="portals_yes" name="portal_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="portals_no" name="portal_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you ever submitted land packages or property inquiries through builder land submission portals?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="land_sub_yes" name="land_submission" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="land_sub_no" name="land_submission" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable asking homebuilders and developers detailed questions to extract their exact "Buy Box" criteria (e.g., target acreage, zoning requirements, price ranges, utility needs)?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="buybox_q_yes" name="buybox_questions" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="buybox_q_no" name="buybox_questions" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable submitting daily end-of-shift reports tracking the number of builders contacted and Buy Boxes generated/received?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="boa_reports_yes" name="boa_daily_reports" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" id="boa_reports_no" name="boa_daily_reports" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="boa_followup_ans">In a few sentences, if a homebuilder tells you they are looking for "residential land in a fast-growing area," what follow-up questions would you ask them to build a complete Buy Box? (Short Answer)</label>
+                        <textarea id="boa_followup_ans" name="boa_followup_ans" rows="6" placeholder="Type your response here..." onkeyup="limitWordCount(this, 500)"></textarea>
+                        <small id="word-count-msg" style="color: #666; display: block; margin-top: 4px;">0 / 500 words</small>
+                    </div>
+                `;
+            } else if (position === "oai") {
+                descContainer.style.display = "block";
+                descContainer.innerHTML = `
+                    <p style="margin-top: 0; margin-bottom: 0;"><strong>Role Overview:</strong> As an <strong>Owner Analysis-I (OA-I)</strong>, you will serve as a frontline acquisitions representative specializing in off-market deal sourcing and direct seller negotiations (using scripts and negotiation price based on comps provided). You will bridge market intelligence with direct outreach—sourcing off-market properties that align with buyer demand, connecting with property owners, evaluating market comps, and initial purchase agreements for company review.</p>
+                    
+                    <p class="section-gap-large"><strong>PT (27 HOURS)→ Positions Available: 2</strong></p>
+                    
+                    <div class="indented-details section-gap-medium">
+                        <p style="margin: 0;"><strong>Pay:</strong> $20.75/hr + $800 COMM/deal</p>
+                        <p style="margin: 0;"><strong>Pay Period:</strong> Weekly pay (hourly) + <em>Commission, paid time of closing</em></p>
+                        <p style="margin: 0;"><em>Monthly commission capped at 4,000 (about 5 deals) for OA-I (full commission | no split)</em></p>
+                        <ul style="margin: 0; padding-left: 20px;">
+                            <li><em>You will always be given your commission. Any extra commission made that month after capped has been met, will be given immediately following the beginning of the next month. So on and so forth.</em></li>
+                        </ul>
+                        <p style="margin: 0;"><strong>Shift:</strong> 7am - 5pm (x3) or 7am-11:30am (x2) AND 7am-5pm (x2)</p>
+                        <p style="margin: 0;"><strong>Lunch:</strong> 1 hour lunch unpaid with 2 paid 20 minute breaks</p>
+                        <p style="margin: 0;"><strong>Schedule:</strong> 3 on/4 day off (9hr shifts) or 4 on/3 off (4hr 30min & 9hr shifts)</p>
+                        <p style="margin: 0;"><strong>Region:</strong> 2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>State:</strong> 8+ (each)</p>
+                    </div>
+
+                    <p class="section-gap-medium"><strong>Pre-requisites:</strong></p>
+                    <ul class="dash-list">
+                        <li>1-2+ years in outbound cold calling, telemarketing, or sales.</li>
+                        <li>Excellent phone presence, active listening, and negotiation skills.</li>
+                        <li>Basic knowledge of off-market real estate and property comps.</li>
+                        <li>Proficiency with CRMs, spreadsheets, and web software.</li>
+                        <li>Self-driven, resilient, and goal-oriented mindset.</li>
+                    </ul>
+
+                    <p class="section-gap-large"><strong>PLEASE READ: Performance Expectation:</strong> Owner Analysis-I are expected to maintain an active pipeline and successfully secure <span class="highlight-topic">at minimum</span> <strong>2–3 off-market property deals per month</strong>. By checking 'I understand statement' below, you acknowledge and agree to this monthly performance standard.</p>
+
+                    <p style="margin-top: 8px;"><label style="font-weight: normal; cursor: pointer;"><input type="checkbox" id="oai_perf_check" name="oai_perf_check" required> <span class="inline-label">I understand and agree to this performance expectation.</span></label></p>
+
+                    <p class="section-gap-large"><strong>Description:</strong> (highlight each bullet description but not entire container)</p>
+                    <ul class="desc-list">
+                        <li><span class="highlight-topic">Targeted Deal Sourcing:</span> Analyze target geographic markets and cross-reference active buyer criteria ("Buy Boxes") from management and buyer optimization associates to source high-probability off-market leads.</li>
+                        <li><span class="highlight-topic">Direct Seller Engagement:</span> Initiate direct communication with property owners via outbound phone calls, direct messaging, email campaigns, and mailers using skip-traced contact data.</li>
+                        <li><span class="highlight-topic">Campaign & Software Execution:</span> Leverage proprietary outreach software and company telecommunications tools to run scalable direct-to-seller marketing initiatives.</li>
+                        <li><span class="highlight-topic">Valuation & Price Negotiation:</span> Evaluate comparable market properties (comps) and leverage structured negotiation strategies to secure favorable purchase prices directly with sellers.</li>
+                        <li><span class="highlight-topic">Contract Hand-Off & Deal Reporting:</span> Real-time logging of seller agreements and deal details to ensure rapid escalation to ownership for contract execution and escrow opening.</li>
+                        <li><span class="highlight-topic">CRM Pipeline Maintenance:</span> Record detailed interaction logs, seller motivations, follow-up timelines, and inventory statuses within the central CRM system.</li>
+                    </ul>
+                `;
+
+                qContainer.innerHTML = `
+                    <div class="form-group">
+                        <label>Are you able to dedicate at least 27 hours per week?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_27hrs" value="Yes" onchange="checkHoursRequirement(true)"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_27hrs" value="No" onchange="checkHoursRequirement(false)"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Do you prefer 3 days on 4 days off or 4 days on 3 days off?</label>
+                        <div class="options-row">
+                            <label><input type="radio" id="pref_3on4off" name="oai_schedule_pref" value="3 on 4 off" onchange="toggleShiftMsg()"><span class="inline-label">3 days on 4 days off</span></label>
+                            <label><input type="radio" id="pref_4on3off" name="oai_schedule_pref" value="4 on 3 off" onchange="toggleShiftMsg()"><span class="inline-label">4 days on 3 days off</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What are your preferred work days based on the 3/4 or 4/3 option you chose:</label>
+                        <div id="shift-instruction-msg" style="display:none; color: #2e7d32; font-weight: bold; margin-bottom: 8px;">
+                            Please enter 9hrs for two days and 4hr 30min for the other two days you selected.
+                        </div>
+                        <div id="consecutive-days-warning" class="validation-warning-red">
+                            Work days must be back-to-back (consecutive days between Monday and Friday). Weekend work is not available. Please adjust your selection.
+                        </div>
+                        <div class="checkbox-grid-3col">
+                            <div>
+                                <label><input type="checkbox" class="work-day-cb" name="work_days" value="Monday" data-day-index="0" onchange="toggleDayInput('mon_shift', this)"><span class="inline-label">Monday</span></label>
+                                <div id="mon_shift" class="day-shift-box"><input type="text" placeholder="e.g. 9hrs or 4hr 30min"></div>
+                            </div>
+                            <div>
+                                <label><input type="checkbox" class="work-day-cb" name="work_days" value="Tuesday" data-day-index="1" onchange="toggleDayInput('tue_shift', this)"><span class="inline-label">Tuesday</span></label>
+                                <div id="tue_shift" class="day-shift-box"><input type="text" placeholder="e.g. 9hrs or 4hr 30min"></div>
+                            </div>
+                            <div>
+                                <label><input type="checkbox" class="work-day-cb" name="work_days" value="Wednesday" data-day-index="2" onchange="toggleDayInput('wed_shift', this)"><span class="inline-label">Wednesday</span></label>
+                                <div id="wed_shift" class="day-shift-box"><input type="text" placeholder="e.g. 9hrs or 4hr 30min"></div>
+                            </div>
+                            <div>
+                                <label><input type="checkbox" class="work-day-cb" name="work_days" value="Thursday" data-day-index="3" onchange="toggleDayInput('thu_shift', this)"><span class="inline-label">Thursday</span></label>
+                                <div id="thu_shift" class="day-shift-box"><input type="text" placeholder="e.g. 9hrs or 4hr 30min"></div>
+                            </div>
+                            <div>
+                                <label><input type="checkbox" class="work-day-cb" name="work_days" value="Friday" data-day-index="4" onchange="toggleDayInput('fri_shift', this)"><span class="inline-label">Friday</span></label>
+                                <div id="fri_shift" class="day-shift-box"><input type="text" placeholder="e.g. 9hrs or 4hr 30min"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Which two regions do you have interest in working in? (Select 2)</label>
+                        <div class="region-options-row">
+                            <label><input type="checkbox" class="region-cb" id="reg_ne" name="region" value="Northeast" onchange="handleRegionSelection(2)"><span class="inline-label">Northeast</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_west" name="region" value="West" onchange="handleRegionSelection(2)"><span class="inline-label">West</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_mw" name="region" value="Midwest" onchange="handleRegionSelection(2)"><span class="inline-label">Midwest</span></label>
+                            <label><input type="checkbox" class="region-cb" id="reg_south" name="region" value="South" onchange="handleRegionSelection(2)"><span class="inline-label">South</span></label>
+                        </div>
+                        <div id="region-info" class="region-info-box" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Choose the software/websites you are familiar with (if none that is totally fine):</label>
+                        <div class="checkbox-grid-3col">
+                            <label><input type="checkbox" name="oai_tools" value="PropStream"><span class="inline-label">PropStream.com</span></label>
+                            <label><input type="checkbox" name="oai_tools" value="SmarterContact"><span class="inline-label">SmarterContact.com</span></label>
+                            <label><input type="checkbox" name="oai_tools" value="KindSkipTracing"><span class="inline-label">KindSkipTracing.com</span></label>
+                            <label><input type="checkbox" name="oai_tools" value="ReSimpli"><span class="inline-label">ReSimpli.com</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable with speaking directly to property owners regarding purchasing their property?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_speak_owners" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_speak_owners" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you confident in not being paired up with a partner? (OA-I handle two regions on their own while LSA & BOA pair in each region).</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_solo" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_solo" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>This position requires closing 2-3 off-market deals per month. Are you confident in your ability to meet or exceed this monthly target?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_target_confidence" value="Yes, absolutely"><span class="inline-label">Yes, absolutely</span></label>
+                            <label><input type="radio" name="oai_target_confidence" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you ever used skip-traced lead lists (phone numbers, emails) to conduct cold calls, bulk text messaging, or direct mail campaigns to property owners?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_skiptrace_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_skiptrace_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Have you ever evaluated comparable sold properties (comps) using county sites, MLS, or real estate software to determine an off-market offer price?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_comps_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_comps_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable handling seller objections over the phone and holding firm to a negotiated target purchase price?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_objections" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_objections" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Are you comfortable logging all owner communications, deal statuses, and follow-ups daily into CRM software?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="oai_crm_logging" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="oai_crm_logging" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oai_contacts_ans">Our Owner Analysts have a minimum quota of securing 2-3 closed deals per month. Based on your outreach style and experience, how many daily contacts/calls do you estimate it takes to hit that goal? (Short Answer)</label>
+                        <textarea id="oai_contacts_ans" name="oai_contacts_ans" rows="6" placeholder="Type your response here..." onkeyup="limitWordCount(this, 500)"></textarea>
+                        <small id="word-count-msg" style="color: #666; display: block; margin-top: 4px;">0 / 500 words</small>
+                    </div>
+                `;
+            } else {
+                descContainer.style.display = "none";
+                descContainer.innerHTML = "";
+                qContainer.innerHTML = "";
+            }
+        }
+
+        function checkHoursRequirement(isQualified) {
+            const rejectionMsg = document.getElementById("hours-rejection-msg");
+            const interactiveArea = document.getElementById("form-interactive-area");
+
+            if (!isQualified) {
+                rejectionMsg.style.display = "block";
+                
+                const allInputs = interactiveArea.querySelectorAll("input, textarea, button, select");
+                allInputs.forEach(input => {
+                    if (input.name !== "oai_27hrs") {
+                        input.disabled = true;
+                    }
+                });
+                interactiveArea.classList.add("form-disabled");
+            } else {
+                resetFormState();
+            }
+        }
+
+        function resetFormState() {
+            const rejectionMsg = document.getElementById("hours-rejection-msg");
+            const interactiveArea = document.getElementById("form-interactive-area");
+            
+            if (rejectionMsg) rejectionMsg.style.display = "none";
+            if (interactiveArea) {
+                interactiveArea.classList.remove("form-disabled");
+                const allInputs = interactiveArea.querySelectorAll("input, textarea, button, select");
+                allInputs.forEach(input => input.disabled = false);
+            }
+        }
+
+        function handleRegionSelection(maxAllowed = 1) {
+            const checkedBoxes = document.querySelectorAll(".region-cb:checked");
+            const allBoxes = document.querySelectorAll(".region-cb");
+
+            if (checkedBoxes.length >= maxAllowed) {
+                allBoxes.forEach(box => {
+                    if (!box.checked) {
+                        box.disabled = true;
+                    }
+                });
+            } else {
+                allBoxes.forEach(box => {
+                    box.disabled = false;
+                });
+            }
+
+            showRegionDetails();
+        }
+
+        function toggleShiftMsg() {
+            const isFourThree = document.getElementById("pref_4on3off")?.checked;
+            const msg = document.getElementById("shift-instruction-msg");
+            if (msg) {
+                msg.style.display = isFourThree ? "block" : "none";
+            }
+            
+            evaluateWorkDayLimits();
+        }
+
+        function toggleDayInput(containerId, checkbox) {
+            const container = document.getElementById(containerId);
+            const isFourThree = document.getElementById("pref_4on3off")?.checked;
+            
+            if (container) {
+                if (checkbox && checkbox.checked && isFourThree) {
+                    container.style.display = "block";
+                } else {
+                    container.style.display = "none";
+                }
+            }
+
+            evaluateWorkDayLimits(checkbox);
+        }
+
+        /* Enforces maximum selection limits AND checks for consecutive workdays */
+        function evaluateWorkDayLimits(lastToggledCheckbox = null) {
+            const isThreeFour = document.getElementById("pref_3on4off")?.checked;
+            const isFourThree = document.getElementById("pref_4on3off")?.checked;
+            const dayBoxes = document.querySelectorAll(".work-day-cb");
+            const checkedDays = Array.from(document.querySelectorAll(".work-day-cb:checked"));
+            const warningMsg = document.getElementById("consecutive-days-warning");
+
+            let maxDays = 5; 
+            if (isThreeFour) maxDays = 3;
+            else if (isFourThree) maxDays = 4;
+
+            // Validate consecutive days if user reaches their max threshold
+            if (checkedDays.length === maxDays) {
+                const indices = checkedDays.map(cb => parseInt(cb.getAttribute("data-day-index"))).sort((a, b) => a - b);
+                
+                let isConsecutive = true;
+                for (let i = 1; i < indices.length; i++) {
+                    if (indices[i] !== indices[i - 1] + 1) {
+                        isConsecutive = false;
+                        break;
+                    }
+                }
+
+                if (!isConsecutive) {
+                    if (warningMsg) warningMsg.style.display = "block";
+                    
+                    // Uncheck the last selected checkbox to prompt a valid pick
+                    if (lastToggledCheckbox && lastToggledCheckbox.checked) {
+                        lastToggledCheckbox.checked = false;
+                        
+                        // Hide associated shift box if applicable
+                        const containerId = lastToggledCheckbox.getAttribute("onchange").match(/'([^']+)'/)?.[1];
+                        if (containerId) {
+                            const container = document.getElementById(containerId);
+                            if (container) container.style.display = "none";
+                        }
+                    }
+                    return;
+                } else {
+                    if (warningMsg) warningMsg.style.display = "none";
+                }
+            } else {
+                if (warningMsg) warningMsg.style.display = "none";
+            }
+
+            // Disable unselected checkboxes when max capacity is reached
+            const activeChecked = document.querySelectorAll(".work-day-cb:checked");
+            if (activeChecked.length >= maxDays) {
+                dayBoxes.forEach(box => {
+                    if (!box.checked) {
+                        box.disabled = true;
+                    }
+                });
+            } else {
+                dayBoxes.forEach(box => {
+                    box.disabled = false;
+                });
+            }
+        }
+
+        function showRegionDetails() {
+            const infoBox = document.getElementById("region-info");
+            const details = [];
+            
+            if (document.getElementById("reg_ne")?.checked) {
+                details.push("Northeast START: MA, NH & NJ, PA");
+            }
+            if (document.getElementById("reg_west")?.checked) {
+                details.push("West START: NV, NM & OR, WA");
+            }
+            if (document.getElementById("reg_mw")?.checked) {
+                details.push("Midwest START: IN, MI & IA, KS");
+            }
+            if (document.getElementById("reg_south")?.checked) {
+                details.push("South START: FL, TN, & TX");
+            }
+
+            if (details.length > 0) {
+                infoBox.style.display = "block";
+                infoBox.innerHTML = details.join("<br>");
+            } else {
+                infoBox.style.display = "none";
+                infoBox.innerHTML = "";
+            }
+        }
+
+        function limitWordCount(textarea, maxWords) {
+            const words = textarea.value.trim().split(/\s+/).filter(word => word.length > 0);
+            const countMsg = document.getElementById("word-count-msg");
+            
+            if (words.length > maxWords) {
+                const truncated = words.slice(0, maxWords).join(" ");
+                textarea.value = truncated;
+            }
+            
+            const currentCount = Math.min(words.length, maxWords);
+            if (countMsg) {
+                countMsg.innerText = currentCount + " / " + maxWords + " words";
+            }
+        }
+    </script>
+</body>
+</html>

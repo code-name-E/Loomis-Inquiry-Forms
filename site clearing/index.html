@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Clearing Department Inquiry Form</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init("tTcpWKiXWJ9ZECnCK");
+        })();
+    </script>
+    <!-- html2canvas Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        /* Password Protection Modal Styles */
+        #password-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(249, 249, 249, 0.98);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .password-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 1px solid #c8e6c9;
+        }
+        .password-card h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        .password-card input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .password-card button {
+            width: 100%;
+            background-color: #2e7d32;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .password-card button:hover {
+            background-color: #1b5e20;
+        }
+        #password-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Form Styles */
+        form, .success-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 650px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-col-short {
+            flex: 0 0 60px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .inline-label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 3px;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .options-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px 20px;
+            margin-top: 5px;
+        }
+        .options-row label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: normal;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], select, textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+        button {
+            background-color: #2e7d32;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        
+        .highlight-topic {
+            background-color: yellow;
+            font-weight: bold;
+        }
+        #description-container {
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            background-color: #f1f8e9;
+            padding: 15px;
+            border: 1px solid #c8e6c9;
+            border-left: 5px solid #2e7d32;
+            border-radius: 6px;
+        }
+        #questions-container {
+            margin-top: 20px;
+            border-top: 2px dashed #388e3c;
+            padding-top: 15px;
+        }
+
+        .checkbox-grid-3col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px 12px;
+            margin-top: 8px;
+        }
+        .checkbox-grid-3col label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .section-gap-large {
+            margin-top: 28px !important;
+            margin-bottom: 4px;
+        }
+        .section-gap-medium {
+            margin-top: 20px !important;
+            margin-bottom: 4px;
+        }
+
+        .dash-list {
+            list-style-type: none;
+            padding-left: 20px;
+            margin-top: 3px;
+            margin-bottom: 0;
+        }
+        .dash-list li {
+            position: relative;
+            margin-bottom: 1px;
+            line-height: 1.35;
+        }
+        .dash-list li::before {
+            content: "-\00a0\00a0";
+            position: absolute;
+            left: -15px;
+        }
+        .desc-list {
+            padding-left: 20px;
+            margin-top: 3px;
+            margin-bottom: 0;
+        }
+        .desc-list li {
+            margin-bottom: 2px;
+            line-height: 1.35;
+        }
+        .indented-details {
+            margin-left: 40px;
+            line-height: 1.5;
+        }
+
+        .form-disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(100%);
+        }
+
+        .rejection-notice-green {
+            background-color: #d4edda !important;
+            color: #000000 !important;
+            border: 1px solid #c3e6cb !important;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        #received-page {
+            display: none;
+            text-align: left;
+        }
+        .success-icon {
+            font-size: 50px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PASSWORD PROTECTION OVERLAY MODAL -->
+    <div id="password-modal-overlay">
+        <div class="password-card">
+            <h3>Protected Form</h3>
+            <p style="font-size: 14px; color: #555;">Please enter the password to access the Site Clearing Department Inquiry Form.</p>
+            <input type="password" id="page-password-input" placeholder="Enter Password" onkeypress="handlePasswordKeyPress(event)">
+            <button type="button" onclick="validatePassword()">Access Form</button>
+            <div id="password-error">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+
+    <form id="inquiry-form">
+        <h2>Site Clearing Department Inquiry Form</h2>
+
+        <!-- Name Fields -->
+        <div class="form-group">
+            <label>Full Name</label>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="firstname" name="firstname" placeholder="First Name" required>
+                </div>
+                <div class="form-col-short">
+                    <input type="text" id="mi" name="mi" placeholder="M.I." maxlength="1">
+                </div>
+                <div class="form-col">
+                    <input type="text" id="lastname" name="lastname" placeholder="Last Name" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Fields -->
+        <div class="form-group">
+            <label>Address</label>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="street" name="street" placeholder="Street Name" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-col">
+                    <input type="text" id="city_state" name="city_state" placeholder="City / State" required>
+                </div>
+                <div class="form-col" style="flex: 0 0 120px;">
+                    <input type="text" id="zip" name="zip" placeholder="Zip" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Fields -->
+        <div class="form-group">
+            <div class="form-row">
+                <div class="form-col">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Email Address" required>
+                </div>
+                <div class="form-col">
+                    <label for="mobile">Mobile</label>
+                    <input 
+                        type="tel" 
+                        id="mobile" 
+                        name="mobile" 
+                        placeholder="(XXX) XXX-XXXX" 
+                        oninput="formatMobile(this)"
+                        maxlength="14"
+                        required
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- Position Dropdown Select -->
+        <div class="form-group">
+            <label for="position">Position Applied For</label>
+            <select id="position" name="position" onchange="updatePositionContent()" required>
+                <option value="">-- Select a Position --</option>
+                <option value="sles">Site Logistics & Environmental Specialist (SLES)</option>
+                <option value="spto">Site Preparation & Transport Operator (SPTO)</option>
+            </select>
+            
+            <div id="description-container" style="display:none;"></div>
+        </div>
+
+        <!-- Active Message Box Container -->
+        <div id="training-rejection-msg" class="rejection-notice-green" style="display:none;">
+            Thank you for considering Loomis Construction. At this time, mandatory 2-week training availability is required to proceed with this position.
+        </div>
+
+        <!-- Interactive Form Area -->
+        <div id="form-interactive-area">
+            <div id="questions-container"></div>
+            <button type="submit" id="submit-btn" style="margin-top: 15px;">Submit Inquiry</button>
+        </div>
+    </form>
+
+    <!-- Application Received View -->
+    <div id="received-page" class="success-card">
+        <div class="success-icon">✓</div>
+        <h2 style="text-align: center;">Inquiry Received</h2>
+        <p>Thank you <span id="candidate-name-display">[candidate first name]</span> for submitting your position inquiry. We have received your information and you will receive a downloaded copy of your inquiry on your local device.</p>
+        <p>You will soon be notified regarding the next steps in the review process. Be on the lookout for any emails regarding additional onboarding details and project schedules.</p>
+        <p>Loomis Construction is excited to review your background! We will be in touch soon.</p>
+    </div>
+
+    <script>
+        // Password Protection Logic
+        const CORRECT_PASSWORD = "Loomis2026";
+
+        function validatePassword() {
+            const userInput = document.getElementById("page-password-input").value;
+            const errorMsg = document.getElementById("password-error");
+            
+            if (userInput === CORRECT_PASSWORD) {
+                document.getElementById("password-modal-overlay").style.display = "none";
+            } else {
+                errorMsg.style.display = "block";
+                document.getElementById("page-password-input").value = "";
+            }
+        }
+
+        function handlePasswordKeyPress(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                validatePassword();
+            }
+        }
+
+        // Phone Formatting
+        function formatMobile(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length === 0) {
+                input.value = '';
+                return;
+            }
+            if (value.length <= 3) {
+                input.value = `(${value}`;
+            } else if (value.length <= 6) {
+                input.value = `(${value.slice(0, 3)}) ${value.slice(3)}`;
+            } else {
+                input.value = `(${value.slice(0, 3)}) ${value.slice(3, 6)}-${value.slice(6, 10)}`;
+            }
+        }
+
+        // Screenshot & EmailJS Submission
+        document.getElementById("inquiry-form").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.innerText = "Capturing & Submitting...";
+            submitBtn.disabled = true;
+
+            const firstName = document.getElementById("firstname").value.trim();
+            if (firstName) {
+                document.getElementById("candidate-name-display").textContent = firstName;
+            }
+
+            submitBtn.style.visibility = "hidden";
+
+            try {
+                window.scrollTo(0, 0);
+                const formElement = document.getElementById("inquiry-form");
+
+                const canvas = await html2canvas(formElement, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    width: formElement.scrollWidth,
+                    height: formElement.scrollHeight,
+                    windowWidth: document.documentElement.scrollWidth,
+                    windowHeight: document.documentElement.scrollHeight,
+                    x: 0,
+                    y: 0
+                });
+
+                const imageData = canvas.toDataURL("image/png");
+                const downloadLink = document.createElement("a");
+                const lastName = document.getElementById("lastname").value.trim() || "Candidate";
+                
+                downloadLink.href = imageData;
+                downloadLink.download = `${firstName}_${lastName}_SiteClearing_Inquiry.png`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
+            } catch (err) {
+                console.error("Screenshot capture error:", err);
+            } finally {
+                submitBtn.style.visibility = "visible";
+            }
+
+            emailjs.sendForm("eliannaf.ef@gmail.com", "template_8zrdc8o", this)
+                .then(function(response) {
+                    document.getElementById("inquiry-form").style.display = "none";
+                    document.getElementById("received-page").style.display = "block";
+                }, function(error) {
+                    alert("Submission failed. Error: " + JSON.stringify(error));
+                    submitBtn.innerText = "Submit Inquiry";
+                    submitBtn.disabled = false;
+                });
+        });
+
+        function updatePositionContent() {
+            const position = document.getElementById("position").value;
+            const descContainer = document.getElementById("description-container");
+            const qContainer = document.getElementById("questions-container");
+            
+            resetFormState();
+
+            if (position === "sles") {
+                descContainer.style.display = "block";
+                descContainer.innerHTML = `
+                    <p style="margin-top: 0; margin-bottom: 0;"><strong>Role Overview:</strong> As a <strong>Site Logistics & Environmental Specialist (SLES)</strong>, you oversee environmental compliance, erosion control installation, permitting, and site layout strategy for active land clearing operations.</p>
+                    <p class="section-gap-large"><strong>Pre-requisites:</strong> Knowledge of local environmental regulations, OSHA safety standards, and land surveying basics.</p>
+                `;
+
+                qContainer.innerHTML = `
+                    <div class="form-group">
+                        <label>Are you available for mandatory 2-week training?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="training_avail" value="Yes" onchange="checkTrainingRequirement(true)"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="training_avail" value="No" onchange="checkTrainingRequirement(false)"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Do you have experience with erosion control or site environmental permits?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="env_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="env_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+                `;
+            } else if (position === "spto") {
+                descContainer.style.display = "block";
+                descContainer.innerHTML = `
+                    <p style="margin-top: 0; margin-bottom: 0;"><strong>Role Overview:</strong> As a <strong>Site Preparation & Transport Operator (SPTO)</strong>, you manage heavy equipment operation, debris hauling, grading, and site clearing logistics across active operational jobsites.</p>
+                    <p class="section-gap-large"><strong>Pre-requisites:</strong> Experience operating heavy machinery (bulldozers, excavators, skid steers) and valid transport licensing.</p>
+                `;
+
+                qContainer.innerHTML = `
+                    <div class="form-group">
+                        <label>Are you available for mandatory 2-week training?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="training_avail" value="Yes" onchange="checkTrainingRequirement(true)"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="training_avail" value="No" onchange="checkTrainingRequirement(false)"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Do you hold a valid Commercial Driver's License (CDL) or heavy equipment operating certification?</label>
+                        <div class="options-row">
+                            <label><input type="radio" name="cdl_exp" value="Yes"><span class="inline-label">Yes</span></label>
+                            <label><input type="radio" name="cdl_exp" value="No"><span class="inline-label">No</span></label>
+                        </div>
+                    </div>
+                `;
+            } else {
+                descContainer.style.display = "none";
+                descContainer.innerHTML = "";
+                qContainer.innerHTML = "";
+            }
+        }
+
+        function checkTrainingRequirement(isQualified) {
+            const rejectionMsg = document.getElementById("training-rejection-msg");
+            const interactiveArea = document.getElementById("form-interactive-area");
+
+            if (!isQualified) {
+                rejectionMsg.style.display = "block";
+                const allInputs = interactiveArea.querySelectorAll("input, textarea, button, select");
+                allInputs.forEach(input => {
+                    if (input.name !== "training_avail") {
+                        input.disabled = true;
+                    }
+                });
+                interactiveArea.classList.add("form-disabled");
+            } else {
+                resetFormState();
+            }
+        }
+
+        function resetFormState() {
+            const rejectionMsg = document.getElementById("training-rejection-msg");
+            const interactiveArea = document.getElementById("form-interactive-area");
+            
+            if (rejectionMsg) rejectionMsg.style.display = "none";
+            if (interactiveArea) {
+                interactiveArea.classList.remove("form-disabled");
+                const allInputs = interactiveArea.querySelectorAll("input, textarea, button, select");
+                allInputs.forEach(input => input.disabled = false);
+            }
+        }
+    </script>
+</body>
+</html>
